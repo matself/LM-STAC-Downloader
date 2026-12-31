@@ -24,7 +24,7 @@ account ordered through Lantmäteriet's Geotorget (see [Permissions](#permission
 | Elevation data (digital terrain model) | `https://api.lantmateriet.se/stac-hojd/v1` |
 | Laser data (point clouds), collection `dsm-skoglig-copc` ("Laserdata Skog") | `https://api.lantmateriet.se/stac-hojd/v1` |
 
-The plugin only fetches data that is free of charge. Lantmäteriet's catalogues also list paid products, for example the surface models (`dsm-cog` and `orto-dsm-cog`); these are left out of the search results. The laser data collection `dsm-skoglig-copc` ("Laserdata Skog") also has `dsm` in its name but is free (CC BY 4.0), and is included.
+By default the plugin only shows data that is free of charge. Lantmäteriet's catalogues also list paid products, the surface model `dsm-cog` and the true orthophoto `orto-dsm-cog`; they are left out of the search results unless you tick *Visa avgiftsbelagda produkter (kräver avtal)* (show paid products, requires an agreement). The plugin does not check your account or agreement: without one the download is refused (HTTP 403). The laser data collection `dsm-skoglig-copc` ("Laserdata Skog") also has `dsm` in its name but is free (CC BY 4.0), and is always included.
 
 Laser data is licensed CC BY 4.0: credit Lantmäteriet as the source when you use it. Vector data and NGP catalogues are not included. For NGP, see
 [ngp-downloader](https://github.com/matself/ngp-downloader).
@@ -65,6 +65,7 @@ groups: *Anslutning* (connection), *Sökning* (search) and, once there are hits,
 | Sökning | Search | Group with the search controls |
 | Tjänst | Service | Picks the data: *Ortofoto* (orthophoto), *Höjddata (markhöjdmodell)* (elevation) or *Laserdata (punktmoln)* (laser data, point clouds) |
 | Flygår | Aerial survey year | Year filter for orthophoto search (hidden for elevation and laser data) |
+| Visa avgiftsbelagda produkter (kräver avtal) | Show paid products (requires an agreement) | Off by default. Adds `dsm-cog` (elevation) or `orto-dsm-cog` (orthophoto) to the search. No account or agreement check. Hidden for laser data |
 | Använd kartvyn | Use map view | Uses the current map extent as the search area |
 | Rita ruta | Draw box | Lets you draw a rectangle on the map as the search area |
 | Inget område valt | No area selected | Shown until a search area has been set |
@@ -130,8 +131,8 @@ does not store any credentials itself; it uses QGIS' authentication manager.
   COPC point clouds (about 100 to 160 MB per 2.5 km tile) in the file's own CRS (EPSG:5845), downloaded as whole files.
   There is no clipping for point clouds; cut out an area with your own tools (for example PDAL or QGIS processing).
   Lantmäteriet has said that the older 10 km tiles are being withdrawn (planned 2 November 2026) in favour of the 2.5 km tiles.
-* Orthophoto search leaves out the collection `orto-dsm-cog`: it is a paid surface model from aerial images, and the plugin only fetches free data. The catalogue lists it among the orthophotos, but the download server refuses it (HTTP 403) without an agreement.
-* Elevation search covers `dtm-cog` only (mostly 10 km tiles of roughly 350 MB; the 2.5 km `mhm-2.5` collection is no longer in the catalogue). The paid surface model `dsm-cog` is deliberately left out: the catalogue lists it, but downloads are refused (HTTP 403) without an agreement.
+* Orthophoto search leaves out the collection `orto-dsm-cog` (paid true orthophoto) unless *Visa avgiftsbelagda produkter (kräver avtal)* is ticked.
+* Elevation search covers `dtm-cog` by default (mostly 10 km tiles of roughly 350 MB; the 2.5 km `mhm-2.5` collection is no longer in the catalogue). The paid surface model `dsm-cog` is searched only when *Visa avgiftsbelagda produkter (kräver avtal)* is ticked.
 * The plugin is tested with QGIS 4.2.3 (Qt6, Windows). QGIS 3.44 (Qt5) was tested for orthophotos and elevation data in
   earlier versions; laser data has not been tested there or on Linux/macOS.
 

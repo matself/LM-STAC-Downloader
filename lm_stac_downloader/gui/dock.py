@@ -225,6 +225,15 @@ class StacDock(QDockWidget):
         form.addRow(self.year_label, self.year_widget)
         layout.addLayout(form)
 
+        self.paid_check = QCheckBox("Visa avgiftsbelagda produkter (kräver avtal)")
+        self.paid_check.setToolTip(
+            "Tar med ytmodellen (höjddata) och sant ortofoto (ortofoto) i sökningen. Pluginet "
+            "kontrollerar inte ditt konto: utan avtal nekas nedladdningen (HTTP 403)."
+        )
+        # The hits of the previous search no longer match what is asked for.
+        self.paid_check.toggled.connect(lambda _on: self._clear_hits())
+        layout.addWidget(self.paid_check)
+
         row = QHBoxLayout()
         view_btn = QPushButton("Använd kartvyn")
         view_btn.clicked.connect(self._use_canvas_extent)
@@ -363,6 +372,7 @@ class StacDock(QDockWidget):
         self.year_to.setValue(int(self.settings.value(self._key("year_to"), 2026)))
         self.clip_check.setChecked(str(self.settings.value(self._key("clip"), "false")).lower() == "true")
         self.metadata_check.setChecked(str(self.settings.value(self._key("metadata"), "false")).lower() == "true")
+        self.paid_check.setChecked(str(self.settings.value(self._key("paid"), "false")).lower() == "true")
         self.output_widget.setFilePath(self.settings.value(self._key("output"), str(Path.home())))
 
     def _save_settings(self) -> None:
@@ -372,6 +382,7 @@ class StacDock(QDockWidget):
         self.settings.setValue(self._key("year_to"), self.year_to.value())
         self.settings.setValue(self._key("clip"), self.clip_check.isChecked())
         self.settings.setValue(self._key("metadata"), self.metadata_check.isChecked())
+        self.settings.setValue(self._key("paid"), self.paid_check.isChecked())
         self.settings.setValue(self._key("output"), self.output_widget.filePath())
 
     # --- helpers ---------------------------------------------------------
@@ -399,6 +410,7 @@ class StacDock(QDockWidget):
         service = SERVICES[self.service_combo.currentData()]
         self.year_widget.setVisible(service.has_years)
         self.year_label.setVisible(service.has_years)
+        self.paid_check.setVisible(bool(service.paid_collections))
         self.license_label.setVisible(service.point_cloud)
         # Point clouds are always downloaded as whole files.
         self.clip_check.setVisible(not service.point_cloud)
@@ -474,8 +486,9 @@ class StacDock(QDockWidget):
         a = self.area
         body: dict = {"bbox": [a.xMinimum(), a.yMinimum(), a.xMaximum(), a.yMaximum()]}
         service = SERVICES[self.service_combo.currentData()]
-        if service.collection:
-            body["collections"] = [service.collection]
+        collections = service.search_collections(self.paid_check.isChecked())
+        if collections:
+            body["collections"] = collections
         if service.has_years:
             first, last = self.year_from.value(), self.year_to.value()
             if first > last:
@@ -496,7 +509,8 @@ class StacDock(QDockWidget):
         key = self.service_combo.currentData()
         service = SERVICES[key]
         task = SearchTask(
-            search_base_url(key), authcfg, body, service.point_cloud, service.excluded_collections
+            search_base_url(key), authcfg, body, service.point_cloud,
+            service.excluded_collections(self.paid_check.isChecked()),
         )
         task.status.connect(self.search_status.setText)
         task.completed.connect(self._on_search_completed)

@@ -31,21 +31,37 @@ class Service:
     # /stac-hojd/v1 with the elevation rasters).
     collection: str | None = None
     point_cloud: bool = False
-    # Paid collections (not `dsm-skoglig-copc`, which is free): the plugin only fetches free data. The catalogue lists them, but the
-    # download server refuses them without an agreement (HTTP 403), so items from them are
-    # left out of the search results.
-    excluded_collections: tuple[str, ...] = ()
+    # Paid collections: the catalogue lists them for everyone, but the download server
+    # refuses them without an agreement (HTTP 403). They are only searched when the user
+    # asks for them; the account is not checked.
+    paid_collections: tuple[str, ...] = ()
+
+    def search_collections(self, show_paid: bool) -> list[str]:
+        """Collections to limit the search to; empty means no limit."""
+        if not self.collection:
+            return []
+        return [self.collection, *(self.paid_collections if show_paid else ())]
+
+    def excluded_collections(self, show_paid: bool) -> tuple[str, ...]:
+        """Collections whose hits are to be dropped."""
+        return () if show_paid else self.paid_collections
 
 
 SERVICES = {
-    # `orto-dsm-cog` is the paid surface model from aerial images (DSM), listed among the
-    # orthophotos.
+    # `orto-dsm-cog` is the paid true orthophoto, based on the surface model (DSM).
     "ortofoto": Service(
-        "ortofoto", "Ortofoto", "/stac-bild/v1", True, excluded_collections=("orto-dsm-cog",)
+        "ortofoto", "Ortofoto", "/stac-bild/v1", True, paid_collections=("orto-dsm-cog",)
     ),
-    # Only the free ground model: the surface model (dsm-cog) is a paid product that
-    # the API lists for everyone but the download server refuses (HTTP 403).
-    "hojd": Service("hojd", "Höjddata (markhöjdmodell)", "/stac-hojd/v1", False, collection="dtm-cog"),
+    # `dtm-cog` is the free ground model, `dsm-cog` the paid surface model. `dsm-skoglig-copc`
+    # below has dsm in its name too but is free.
+    "hojd": Service(
+        "hojd",
+        "Höjddata (markhöjdmodell)",
+        "/stac-hojd/v1",
+        False,
+        collection="dtm-cog",
+        paid_collections=("dsm-cog",),
+    ),
     "laser": Service(
         "laser",
         "Laserdata (punktmoln)",

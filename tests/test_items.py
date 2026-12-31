@@ -65,11 +65,19 @@ ORTHO_FEATURE = {
 
 
 class ServicesTest(unittest.TestCase):
-    def test_paid_surface_model_is_excluded_from_orthophotos(self):
-        self.assertIn("orto-dsm-cog", SERVICES["ortofoto"].excluded_collections)
+    def test_paid_products_are_left_out_by_default(self):
+        self.assertEqual(SERVICES["ortofoto"].excluded_collections(False), ("orto-dsm-cog",))
+        self.assertEqual(SERVICES["ortofoto"].search_collections(False), [])
+        self.assertEqual(SERVICES["hojd"].search_collections(False), ["dtm-cog"])
 
-    def test_elevation_search_is_limited_to_the_ground_model(self):
-        self.assertEqual(SERVICES["hojd"].collection, "dtm-cog")
+    def test_paid_products_are_included_on_request(self):
+        self.assertEqual(SERVICES["ortofoto"].excluded_collections(True), ())
+        self.assertEqual(SERVICES["hojd"].search_collections(True), ["dtm-cog", "dsm-cog"])
+
+    def test_free_laser_data_does_not_depend_on_the_choice(self):
+        for show_paid in (False, True):
+            self.assertEqual(SERVICES["laser"].search_collections(show_paid), ["dsm-skoglig-copc"])
+            self.assertEqual(SERVICES["laser"].excluded_collections(show_paid), ())
 
 
 class ParseItemTest(unittest.TestCase):

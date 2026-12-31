@@ -5,7 +5,7 @@
 Geodata: Ortofoto & höjd (Lantmäteriet) hämtar ortofoto och höjddata från Lantmäteriet. Den här sidan går igenom hela flödet, hur utsnitt
 fungerar och vad man gör när något inte fungerar.
 
-Pluginet hämtar bara avgiftsfria data. Lantmäteriets kataloger innehåller också avgiftsbelagda produkter, till exempel ytmodellerna (`dsm-cog` och `orto-dsm-cog`). De visas inte i sökresultaten, även om katalogen listar dem. Laserdata-kollektionen `dsm-skoglig-copc` (Laserdata Skog) har också `dsm` i namnet men är gratis (CC BY 4.0) och ingår.
+Från början visar pluginet bara avgiftsfria data. Lantmäteriets kataloger innehåller också avgiftsbelagda produkter: ytmodellen (`dsm-cog`) och sant ortofoto (`orto-dsm-cog`). Har du avtal för dem kan du kryssa i **Visa avgiftsbelagda produkter (kräver avtal)** under *Sökning* och söka igen. Pluginet kontrollerar inte ditt konto eller avtal; utan avtal nekas nedladdningen (HTTP 403). Laserdata-kollektionen `dsm-skoglig-copc` (Laserdata Skog) har också `dsm` i namnet men är gratis (CC BY 4.0) och visas alltid.
 
 ## Innan du börjar
 
